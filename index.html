@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>VINETKA — список класса в TXT</title>
+<style>
+  :root{
+    --bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;
+    --line:#e3e1dc;--accent:#1f5eff;--accent-ink:#fff;
+    --ok:#1a8a4a;--warn:#c2410c;--hint:#8a8a8f
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 80px}
+  .brand{font-weight:800;letter-spacing:.12em;font-size:12px;color:var(--muted)}
+  h1{font-size:24px;margin:6px 0 4px;line-height:1.2}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .kz{font-weight:400;color:var(--muted)}
+  input[type=text],textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;
+    padding:12px;font:inherit;background:#fff;color:var(--ink);
+    -webkit-appearance:none;appearance:none
+  }
+  input[type=text]{font-size:16px}
+  input[type=text]:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  textarea{min-height:220px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){.row{grid-template-columns:1fr}}
+  .opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px}
+  .opts label{font-weight:400;display:flex;gap:6px;align-items:center;margin:0}
+  .stat{margin-top:10px;font-size:14px;color:var(--muted)}
+  .btns{display:flex;flex-wrap:wrap;gap:10px}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18px;cursor:pointer;font-size:16px}
+  .primary{background:var(--accent);color:var(--accent-ink);flex:1 1 100%;min-height:52px}
+  .ghost{background:#eceae5;color:var(--ink);flex:1 1 calc(50% - 5px);min-height:48px}
+  .msg{margin-top:12px;font-size:14px;min-height:20px;line-height:1.4}
+  .msg.ok{color:var(--ok)} .msg.err{color:var(--warn)} .msg.hint{color:var(--hint)}
+  details{font-size:14px;color:var(--muted)}
+  details summary{cursor:pointer;color:var(--ink);font-weight:600;padding:4px 0}
+  kbd{background:#eceae5;border-radius:5px;padding:1px 6px;font-size:13px}
+  .fname{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--ink);word-break:break-all}
+  .fallback{display:none;margin-top:14px}
+  .fallback.show{display:block}
+  .fallback textarea{min-height:140px;background:#fafaf8}
+  .fallback .hint{font-size:13px;color:var(--muted);margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">VINETKA · vinetka.kz</div>
+  <h1>Список класса → TXT</h1>
+  <p class="sub">Вставьте список учеников и нажмите «Сохранить». Работает на телефоне и компьютере.<br>
+  <span class="kz">Оқушылар тізімін қойып, «Сақтау» батырмасын басыңыз.</span></p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="school">Школа <span class="kz">/ Мектеп</span></label>
+        <input id="school" type="text" placeholder="например: 45 школа" autocomplete="off">
+      </div>
+      <div>
+        <label for="klass">Класс <span class="kz">/ Сынып</span></label>
+        <input id="klass" type="text" placeholder="например: 11 А" autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="list">Список — каждый ученик с новой строки <span class="kz">/ Әр оқушы жаңа жолдан</span></label>
+    <textarea id="list" placeholder="Иванов Иван&#10;Абенова Аружан&#10;Сериков Нурсултан&#10;..." autocomplete="off" autocapitalize="words" spellcheck="false"></textarea>
+    <div class="opts">
+      <label><input type="checkbox" id="optEmpty" checked> убрать пустые строки</label>
+      <label><input type="checkbox" id="optSpaces" checked> убрать лишние пробелы</label>
+      <label><input type="checkbox" id="optNum"> убрать нумерацию (1. 2) 3 -)</label>
+    </div>
+    <div class="stat" id="stat">Строк в списке: 0</div>
+  </div>
+
+  <div class="card">
+    <div class="stat" style="margin:0 0 12px">Имя файла: <span class="fname" id="fname">spisok.txt</span></div>
+    <div class="btns">
+      <button class="primary" id="save">💾 Сохранить .txt <span style="font-weight:400">/ Сақтау</span></button>
+      <button class="ghost" id="copy">📋 Копировать</button>
+      <button class="ghost" id="clear">🗑 Очистить</button>
+    </div>
+    <div class="msg" id="msg"></div>
+
+    <div class="fallback" id="fallback">
+      <p class="hint">Если файл не скачался — выделите текст ниже и сохраните вручную:</p>
+      <textarea id="fallbackText" readonly></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Как сохранить на iPhone / Android</summary>
+      <p><b>iPhone:</b> после нажатия «Сохранить» откроется окно «Поделиться» → выберите <b>«Сохранить в Файлы»</b> → папка «На iPhone» или iCloud Drive.</p>
+      <p><b>Android:</b> файл сам сохранится в папку <b>«Загрузки»</b> (Downloads). Если не сохранился — нажмите «Копировать» и вставьте в приложение «Заметки» или «Файлы».</p>
+      <p><b>Mac/Windows:</b> файл сохранится в папку «Загрузки».</p>
+    </details>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const list=$('list'), school=$('school'), klass=$('klass');
+  const optEmpty=$('optEmpty'), optSpaces=$('optSpaces'), optNum=$('optNum');
+  const saveBtn=$('save'), copyBtn=$('copy'), msg=$('msg');
+  const fallback=$('fallback'), fallbackText=$('fallbackText');
+
+  function clean(){
+    let lines = list.value.replace(/\r\n?/g,'\n').split('\n');
+    lines = lines.map(l=>{
+      l = l.replace(/[  -​\t]/g,' ');
+      if(optNum.checked) l = l.replace(/^\s*\d{1,3}\s*[.)\-–—:]?\s+/, '');
+      if(optSpaces.checked) l = l.replace(/ {2,}/g,' ').trim();
+      return l;
+    });
+    if(optEmpty.checked) lines = lines.filter(l=>l.trim()!=='');
+    return lines;
+  }
+  function safe(s){ return (s||'').trim().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_'); }
+  function filename(){
+    const parts=[safe(school.value),safe(klass.value)].filter(Boolean);
+    return (parts.length? parts.join('_') : 'spisok') + '.txt';
+  }
+  function update(){
+    const n = clean().filter(l=>l.trim()!=='').length;
+    $('stat').textContent = 'Строк в списке: ' + n;
+    $('fname').textContent = filename();
+  }
+  function say(t,cls){ msg.textContent=t; msg.className='msg '+(cls||''); }
+  function showFallback(text){
+    fallbackText.value = text;
+    fallback.classList.add('show');
+    setTimeout(()=>{ fallbackText.focus(); fallbackText.select(); }, 100);
+  }
+  function hideFallback(){ fallback.classList.remove('show'); fallbackText.value=''; }
+
+  [list,school,klass].forEach(el=>el.addEventListener('input',update));
+  [optEmpty,optSpaces,optNum].forEach(el=>el.addEventListener('change',update));
+
+  // Загружаем capability claude.use("downloads") заранее
+  let claudeDownloads = null;
+  (async ()=>{
+    try{
+      if(window.claude && typeof claude.use === 'function'){
+        claudeDownloads = await claude.use('downloads');
+      }
+    }catch(e){}
+  })();
+
+  async function doSave(){
+    hideFallback();
+    const lines = clean().filter(l=>l.trim()!=='');
+    if(lines.length === 0){
+      say('Сначала вставьте список учеников ↑ / Алдымен оқушылар тізімін қойыңыз','err');
+      list.focus();
+      return;
+    }
+    const text = lines.join('\n') + '\n';
+    const name = filename();
+
+    // Способ 1: Claude artifact downloads capability (работает в плеере артефакта)
+    if(claudeDownloads){
+      try{
+        await claudeDownloads.save({filename:name, data:text});
+        say('✓ Готово: '+name+' / Файл сақталды','ok');
+        return;
+      }catch(e){
+        if(e && (e.name === 'AbortError' || /cancel|denied|refus/i.test(e.message||''))){
+          say('Сохранение отменено','hint');
+          return;
+        }
+        // иначе — пробуем другие способы
+      }
+    }
+
+    // Способ 2: Web Share API с файлом (iOS Safari, Chrome mobile — когда открыто вне плеера)
+    try{
+      if(navigator.canShare){
+        const file = new File([text], name, {type:'text/plain;charset=utf-8'});
+        if(navigator.canShare({files:[file]})){
+          await navigator.share({files:[file], title:name});
+          say('✓ Готово — файл отправлен / Файл жіберілді','ok');
+          return;
+        }
+      }
+    }catch(e){
+      if(e && e.name === 'AbortError'){
+        say('Отменено','hint');
+        return;
+      }
+    }
+
+    // Способ 3: обычная загрузка через <a download>
+    try{
+      const blob = new Blob(['﻿'+text],{type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name; a.rel='noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); }, 2000);
+      say('✓ Готово: '+name+' — смотрите в «Загрузках»','ok');
+      return;
+    }catch(e){}
+
+    // Способ 4: fallback — показать текст для ручного копирования
+    showFallback(text);
+    say('Не удалось сохранить автоматически. Выделите текст ниже и скопируйте ↓','err');
+  }
+
+  saveBtn.addEventListener('click', doSave);
+
+  copyBtn.addEventListener('click', async ()=>{
+    hideFallback();
+    const lines = clean().filter(l=>l.trim()!=='');
+    if(lines.length === 0){
+      say('Сначала вставьте список учеников ↑','err');
+      list.focus();
+      return;
+    }
+    const text = lines.join('\n');
+    try{
+      await navigator.clipboard.writeText(text);
+      say('✓ Скопировано / Көшірілді','ok');
+    }catch(e){
+      showFallback(text);
+      say('Выделите текст ниже и нажмите Копировать','err');
+    }
+  });
+
+  $('clear').addEventListener('click', ()=>{
+    if(list.value && !confirm('Очистить список?')) return;
+    list.value=''; update(); say(''); hideFallback(); list.focus();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
