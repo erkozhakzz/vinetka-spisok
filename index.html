@@ -182,11 +182,13 @@
     }
 
     // Способ 2: Web Share API с файлом (iOS Safari, Chrome mobile — когда открыто вне плеера)
+    // ВАЖНО: передаём ТОЛЬКО files, без title/text — иначе Samsung Internet
+    // сохраняет title как отдельный текстовик (баг).
     try{
       if(navigator.canShare){
         const file = new File([text], name, {type:'text/plain;charset=utf-8'});
         if(navigator.canShare({files:[file]})){
-          await navigator.share({files:[file], title:name});
+          await navigator.share({files:[file]});
           say('✓ Готово — файл отправлен / Файл жіберілді','ok');
           return;
         }
